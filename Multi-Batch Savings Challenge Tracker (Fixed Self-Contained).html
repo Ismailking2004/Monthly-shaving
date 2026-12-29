@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Multi-Batch Savings Challenge Tracker</title>
+  <style>
+    :root {
+      --bg-top: #0b1120;
+      --bg-bottom: #0f172a;
+      --glass: rgba(30, 41, 59, 0.72);
+      --glass-strong: rgba(15, 23, 42, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(52, 211, 153, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #34d399;
+      --emerald-dark: #059669;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --sky: #38bdf8;
+      --rose: #fb7185;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.14), transparent 38%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Strict SVG icon sizing so icons never blow up on mobile WebView */
+    svg {
+      width: 18px;
+      height: 18px;
+      max-width: 18px;
+      max-height: 18px;
+      min-width: 18px;
+      min-height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald), var(--teal));
+      color: #022c22;
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(52, 211, 153, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+      line-height: 1.2;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:hover {
+      background: rgba(51, 65, 85, 0.8);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), var(--teal));
+      color: #022c22;
+      border: none;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(52, 211, 153, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #6ee7b7, #5eead4);
+    }
+
+    .btn-lang {
+      color: #6ee7b7;
+    }
+
+    .btn-admin {
+      color: #fcd34d;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #fda4af;
+    }
+
+    .btn-sky {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    /* Section Headings */
+    .section-card {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .section-desc {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Step 1: Plan Selection Grid */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .plan-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 900px) {
+      .plan-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .plan-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .plan-card.selected {
+      border-color: var(--border-strong);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(15, 23, 42, 0.8));
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25);
+    }
+
+    .plan-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .plan-pct {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.18);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+
+    .plan-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .plan-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--teal), var(--sky));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Step 2: Workspace */
+    .workspace-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .batch-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Search Board */
+    .search-card {
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .search-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #6ee7b7;
+      margin-bottom: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .search-row {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 14px 12px 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(2, 6, 23, 0.85);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+    }
+
+    .search-feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
+
+    .search-feedback.ok {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #a7f3d0;
+    }
+
+    .search-feedback.no {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .summary-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-card.highlight {
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .stat-label {
+      margin: 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      margin: 4px 0 0;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .stat-value.emerald { color: #34d399; }
+    .stat-value.amber { color: #fbbf24; }
+    .stat-value.sky { color: #38bdf8; }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    /* Filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .filter-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .filter-tab.active {
+      background: var(--emerald);
+      color: #022c22;
+    }
+
+    /* Tiles Grid */
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .tiles-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 760px) {
+      .tiles-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .tiles-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .tile {
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: 14px;
+      padding: 12px 10px;
+      min-height: 86px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .tile:active {
+      transform: scale(0.96);
+    }
+
+    .tile.paid {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.34), rgba(13, 148, 136, 0.22));
+      border-color: rgba(52, 211, 153, 0.75);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.18);
+    }
+
+    .tile.flash {
+      box-shadow: 0 0 0 3px #fbbf24, 0 0 22px rgba(251, 191, 36, 0.5);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tile-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .tile.paid .tile-label {
+      color: #a7f3d0;
+    }
+
+    .tile-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(148, 163, 184, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tile.paid .tile-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #022c22;
+    }
+
+    .tile-check svg {
+      width: 12px;
+      height: 12px;
+      min-width: 12px;
+      min-height: 12px;
+      max-width: 12px;
+      max-height: 12px;
+    }
+
+    .tile-amount {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 8px;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .tile-date {
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .tile.paid .tile-date {
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .empty-box {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #020617;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(2, 6, 23, 0.95);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      border-color: rgba(251, 113, 133, 0.6);
+      color: #fecdd3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="glass app-header">
+      <div class="brand">
+        <div class="brand-badge">₹</div>
+        <div>
+          <h1 id="app-title">Savings Challenge Tracker</h1>
+          <p id="app-subtitle">Pick a plan, search any amount, and auto-tick</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="lang-btn" type="button" class="btn btn-lang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 8l6 6" />
+            <path d="M4 14l6-6 2-3" />
+            <path d="M2 5h12" />
+            <path d="M7 2h1" />
+            <path d="M22 22l-5-10-5 10" />
+            <path d="M14 18h6" />
+          </svg>
+          <span id="lang-label">தமிழ்</span>
+        </button>
+
+        <button id="admin-btn" type="button" class="btn btn-admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span id="admin-label">Admin</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Step 1: Plan Selection -->
+    <section id="view-plans" class="glass section-card">
+      <h2 id="plans-heading" class="section-title">Choose a Savings Plan</h2>
+      <p id="plans-desc" class="section-desc">Select any batch card below and tap Continue to open its tracker.</p>
+      <div id="plan-grid" class="plan-grid"></div>
+    </section>
+
+    <!-- Step 2: Active Batch View -->
+    <div id="view-workspace" class="hidden">
+      <div class="workspace-topbar">
+        <button id="back-btn" type="button" class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          <span id="back-label">All Plans</span>
+        </button>
+        <span id="active-pill" class="batch-pill"></span>
+      </div>
+
+      <!-- Search Board -->
+      <section class="glass section-card search-card">
+        <label for="search-input" class="search-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <span id="search-title">Search Amount Slot &amp; Auto-Tick</span>
+        </label>
+
+        <div class="search-row">
+          <div class="input-wrap">
+            <span class="currency-prefix">₹</span>
+            <input id="search-input" class="search-input" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 1, 100, 250" />
+          </div>
+          <button id="match-btn" type="button" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+            <span id="match-label">Match &amp; Tick</span>
+          </button>
+        </div>
+
+        <div id="search-feedback" class="search-feedback hidden"></div>
+      </section>
+
+      <!-- Summary Cards -->
+      <section class="glass section-card">
+        <h2 id="active-title" class="section-title" style="margin-bottom:4px;"></h2>
+        <p id="active-desc" class="section-desc" style="margin-bottom:14px;"></p>
+
+        <div class="summary-grid">
+          <div class="stat-card">
+            <p id="lbl-target" class="stat-label">Target Total</p>
+            <p id="val-target" class="stat-value">₹0</p>
+          </div>
+          <div class="stat-card highlight">
+            <p id="lbl-saved" class="stat-label">Picked &amp; Ticked</p>
+            <p id="val-saved" class="stat-value emerald">₹0</p>
+          </div>
+          <div class="stat-card">
+            <p id="lbl-remaining" class="stat-label">Remaining</p>
+            <p id="val-remaining" class="stat-value amber">₹0</p>
+          </div>
+          <div class="stat-card">
+            <p id="lbl-progress" class="stat-label">Progress</p>
+            <p id="val-percent" class="stat-value sky">0%</p>
+          </div>
+        </div>
+
+        <div class="progress-header">
+          <span id="lbl-completed">Completed</span>
+          <span id="val-count">0 / 0</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <button type="button" class="filter-tab active" data-filter="all" id="tab-all">All</button>
+          <button type="button" class="filter-tab" data-filter="ticked" id="tab-ticked">Ticked</button>
+          <button type="button" class="filter-tab" data-filter="unticked" id="tab-unticked">Unticked</button>
+        </div>
+      </div>
+
+      <!-- Tiles Grid -->
+      <div id="tiles-grid" class="tiles-grid"></div>
+      <div id="empty-box" class="glass empty-box hidden">No slots match this filter.</div>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div id="admin-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="admin-modal-title">Admin Panel</h3>
+        <button id="admin-close-btn" type="button" class="btn" style="padding:6px 9px;">✕</button>
+      </div>
+
+      <p id="admin-modal-desc" class="section-desc" style="margin-bottom:12px;">
+        Manage backups, reset the active batch, or configure optional Google Sheets Apps Script sync.
+      </p>
+
+      <div class="btn-row">
+        <button id="export-btn" type="button" class="btn btn-sky">Export JSON</button>
+        <button id="import-btn" type="button" class="btn">Import JSON</button>
+        <button id="reset-btn" type="button" class="btn btn-danger">Reset Active Batch</button>
+        <input id="import-file" type="file" accept="application/json" class="hidden" />
+      </div>
+
+      <hr class="modal-divider" />
+
+      <label for="sheets-url" class="field-label">Google Sheets Apps Script Web App URL</label>
+      <input id="sheets-url" class="text-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="btn-row">
+        <button id="save-url-btn" type="button" class="btn">Save URL</button>
+        <button id="sync-sheet-btn" type="button" class="btn btn-primary">Sync to Sheet</button>
+        <button id="load-sheet-btn" type="button" class="btn btn-sky">Load from Sheet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'savings_tracker_standalone_v3';
+      const BATCH_IDS = ['b30', 'b100', 'b365', 'b52', 'bsilence', 'bbox'];
+
+      const I18N = {
+        en: {
+          appTitle: 'Savings Challenge Tracker',
+          appSubtitle: 'Pick a plan, search any amount, and auto-tick',
+          langSwitch: 'தமிழ்',
+          admin: 'Admin',
+          plansHeading: 'Choose a Savings Plan',
+          plansDesc: 'Select any batch card below and tap Continue to open its tracker.',
+          continueBtn: 'Continue',
+          backBtn: 'All Plans',
+          searchTitle: 'Search Amount Slot & Auto-Tick',
+          matchBtn: 'Match & Tick',
+          targetTotal: 'Target Total',
+          savedTotal: 'Picked & Ticked',
+          remaining: 'Remaining',
+          progress: 'Progress',
+          completed: 'Completed',
+          all: 'All',
+          ticked: 'Ticked',
+          unticked: 'Unticked',
+          empty: 'No slots match this filter.',
+          tapToTick: 'Tap to tick',
+          day: 'Day',
+          week: 'Week',
+          box: 'Box',
+          quiet: 'Quiet',
+          noSlot: 'No / இல்லை — இந்தத் தொகைக்கான ஸ்லாட் இல்லை அல்லது ஏற்கனவே டிக் செய்யப்பட்டது',
+          enterAmt: 'Enter an amount first (e.g. 1, 100, 250).',
+          autoTicked: (label, amt) => `Matched & ticked ${label} (${amt})!`,
+          resetDone: 'Active batch has been reset.',
+          exported: 'Backup exported as JSON.',
+          imported: 'Backup imported successfully.',
+          importErr: 'Invalid backup JSON file.',
+          urlSaved: 'Google Sheets URL saved.',
+          urlMissing: 'Please enter a valid Google Apps Script URL first.',
+          syncOk: 'Synced to Google Sheets.',
+          syncErr: 'Sync failed. Check URL & permissions.',
+          loadOk: 'Loaded batch from Google Sheets.',
+          batches: {
+            b30: { title: '30 Days Challenge', desc: '30 tiles: ₹10 to ₹300 (step ₹10)' },
+            b100: { title: '100 Days Challenge', desc: '100 tiles: ₹10 to ₹1,000 (step ₹10)' },
+            b365: { title: '365 Days Challenge', desc: '365 tiles: ₹1 to ₹365 daily ladder' },
+            b52: { title: '52 Weeks Challenge', desc: '52 tiles: ₹50 to ₹2,600 (step ₹50)' },
+            bsilence: { title: '30 Days Silence / No-Spend', desc: '30 tiles: ₹100 each (Total ₹3,000)' },
+            bbox: { title: 'Pick & Save Box', desc: '40 mixed tiles: ₹20, ₹50, ₹100, ₹200, ₹500' },
+          },
+        },
+        ta: {
+          appTitle: 'சேமிப்பு திட்டம் டிராக்கர்',
+          appSubtitle: 'திட்டத்தைத் தேர்ந்தெடுத்து, தொகையைத் தேடி ஆட்டோ-டிக் செய்யவும்',
+          langSwitch: 'English',
+          admin: 'அட்மின்',
+          plansHeading: 'சேமிப்புத் திட்டத்தைத் தேர்ந்தெடுக்கவும்',
+          plansDesc: 'கீழே உள்ள திட்டத்தைத் தேர்ந்தெடுத்து தொடரவும் (Continue) என்பதை அழுத்தவும்.',
+          continueBtn: 'தொடரவும்',
+          backBtn: 'அனைத்து திட்டங்கள்',
+          searchTitle: 'தொகை சர்ச் போர்டு & ஆட்டோ-டிக்',
+          matchBtn: 'டிக் செய்',
+          targetTotal: 'மொத்த இலக்கு',
+          savedTotal: 'சேமித்த தொகை',
+          remaining: 'மீதமுள்ளது',
+          progress: 'முன்னேற்றம்',
+          completed: 'முடிந்தது',
+          all: 'அனைத்தும்',
+          ticked: 'டிக் ஆனவை',
+          unticked: 'மீதமுள்ளவை',
+          empty: 'இந்த வடிகட்டலுக்கு எந்தத் தொகையும் இல்லை.',
+          tapToTick: 'டிக் செய்ய தட்டவும்',
+          day: 'நாள்',
+          week: 'வாரம்',
+          box: 'பாக்ஸ்',
+          quiet: 'சைலன்ஸ்',
+          noSlot: 'No / இல்லை — இந்தத் தொகைக்கான ஸ்லாட் இல்லை அல்லது ஏற்கனவே டிக் செய்யப்பட்டது',
+          enterAmt: 'முதலில் ஒரு தொகையை உள்ளிடவும் (எ.கா. 1, 100, 250).',
+          autoTicked: (label, amt) => `பொருத்தி டிக் செய்யப்பட்டது: ${label} (${amt})!`,
+          resetDone: 'இந்தத் திட்டம் மீட்டமைக்கப்பட்டது.',
+          exported: 'பேக்கப் JSON கோப்பாக ஏற்றுமதி செய்யப்பட்டது.',
+          imported: 'பேக்கப் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது.',
+          importErr: 'தவறான பேக்கப் கோப்பு.',
+          urlSaved: 'Google Sheets URL சேமிக்கப்பட்டது.',
+          urlMissing: 'முதலில் சரியான Google Apps Script URL உள்ளிடவும்.',
+          syncOk: 'Google Sheets-க்கு அனுப்பப்பட்டது.',
+          syncErr: 'இணைப்பு தோல்வி. URL-ஐச் சரிபார்க்கவும்.',
+          loadOk: 'Google Sheets-லிருந்து பெறப்பட்டது.',
+          batches: {
+            b30: { title: '30 நாள் சேலஞ்ச்', desc: '30 கட்டங்கள்: ₹10 முதல் ₹300 வரை' },
+            b100: { title: '100 நாள் சேலஞ்ச்', desc: '100 கட்டங்கள்: ₹10 முதல் ₹1,000 வரை' },
+            b365: { title: '365 நாள் சேலஞ்ச்', desc: '365 கட்டங்கள்: ₹1 முதல் ₹365 வரை' },
+            b52: { title: '52 வார சேலஞ்ச்', desc: '52 கட்டங்கள்: ₹50 முதல் ₹2,600 வரை' },
+            bsilence: { title: '30 நாள் சைலன்ஸ் / நோ-ஸ்பென்ட்', desc: '30 கட்டங்கள்: தலா ₹100 (மொத்தம் ₹3,000)' },
+            bbox: { title: 'பிக் & சேவ் பாக்ஸ்', desc: '40 கலப்பு தொகைகள்: ₹20, ₹50, ₹100, ₹200, ₹500' },
+          },
+        },
+      };
+
+      function buildDefaultTiles(batchId) {
+        const list = [];
+        if (batchId === 'b30') {
+          for (let i = 1; i <= 30; i++) list.push({ id: i, index: i, amount: i * 10, paid: false, date: null });
+        } else if (batchId === 'b100') {
+          for (let i = 1; i <= 100; i++) list.push({ id: i, index: i, amount: i * 10, paid: false, date: null });
+        } else if (batchId === 'b365') {
+          for (let i = 1; i <= 365; i++) list.push({ id: i, index: i, amount: i, paid: false, date: null });
+        } else if (batchId === 'b52') {
+          for (let i = 1; i <= 52; i++) list.push({ id: i, index: i, amount: i * 50, paid: false, date: null });
+        } else if (batchId === 'bsilence') {
+          for (let i = 1; i <= 30; i++) list.push({ id: i, index: i, amount: 100, paid: false, date: null });
+        } else if (batchId === 'bbox') {
+          const mix = [20, 50, 100, 200, 500];
+          let n = 1;
+          for (let r = 0; r < 8; r++) {
+            for (const val of mix) {
+              list.push({ id: n, index: n, amount: val, paid: false, date: null });
+              n++;
+            }
+          }
+        }
+        return list;
+      }
+
+      const state = {
+        lang: 'en',
+        activeBatch: 'b30',
+        view: 'plans',
+        filter: 'all',
+        sheetsUrl: '',
+        batches: {},
+      };
+
+      let toastTimer = null;
+
+      function inr(num) {
+        return '₹' + Number(num || 0).toLocaleString('en-IN');
+      }
+
+      function shortDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString(state.lang === 'ta' ? 'ta-IN' : 'en-IN', { day: '2-digit', month: 'short' });
+      }
+
+      function tileLabel(batchId, index) {
+        const t = I18N[state.lang];
+        if (batchId === 'b52') return `${t.week} ${index}`;
+        if (batchId === 'bbox') return `${t.box} ${index}`;
+        if (batchId === 'bsilence') return `${t.quiet} ${index}`;
+        return `${t.day} ${index}`;
+      }
+
+      function toast(msg, isError) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast show' + (isError ? ' error' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2800);
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.lang = parsed.lang === 'ta' ? 'ta' : 'en';
+              state.activeBatch = BATCH_IDS.includes(parsed.activeBatch) ? parsed.activeBatch : 'b30';
+              state.sheetsUrl = typeof parsed.sheetsUrl === 'string' ? parsed.sheetsUrl : '';
+              state.batches = parsed.batches || {};
+            }
+          }
+        } catch (err) {
+          console.warn('localStorage load failed:', err);
+        }
+
+        BATCH_IDS.forEach((id) => {
+          if (!Array.isArray(state.batches[id]) || state.batches[id].length === 0) {
+            state.batches[id] = buildDefaultTiles(id);
+          }
+        });
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            lang: state.lang,
+            activeBatch: state.activeBatch,
+            sheetsUrl: state.sheetsUrl,
+            batches: state.batches,
+          }));
+        } catch (err) {
+          console.warn('localStorage save failed:', err);
+        }
+      }
+
+      function applyText() {
+        const t = I18N[state.lang];
+        document.getElementById('app-title').textContent = t.appTitle;
+        document.getElementById('app-subtitle').textContent = t.appSubtitle;
+        document.getElementById('lang-label').textContent = t.langSwitch;
+        document.getElementById('admin-label').textContent = t.admin;
+        document.getElementById('plans-heading').textContent = t.plansHeading;
+        document.getElementById('plans-desc').textContent = t.plansDesc;
+        document.getElementById('back-label').textContent = t.backBtn;
+        document.getElementById('search-title').textContent = t.searchTitle;
+        document.getElementById('match-label').textContent = t.matchBtn;
+        document.getElementById('lbl-target').textContent = t.targetTotal;
+        document.getElementById('lbl-saved').textContent = t.savedTotal;
+        document.getElementById('lbl-remaining').textContent = t.remaining;
+        document.getElementById('lbl-progress').textContent = t.progress;
+        document.getElementById('lbl-completed').textContent = t.completed;
+        document.getElementById('tab-all').textContent = t.all;
+        document.getElementById('tab-ticked').textContent = t.ticked;
+        document.getElementById('tab-unticked').textContent = t.unticked;
+        document.getElementById('empty-box').textContent = t.empty;
+      }
+
+      function renderPlans() {
+        const grid = document.getElementById('plan-grid');
+        const t = I18N[state.lang];
+        grid.innerHTML = '';
+
+        BATCH_IDS.forEach((id) => {
+          const tiles = state.batches[id];
+          const target = tiles.reduce((s, x) => s + x.amount, 0);
+          const paid = tiles.filter((x) => x.paid).reduce((s, x) => s + x.amount, 0);
+          const count = tiles.filter((x) => x.paid).length;
+          const pct = target > 0 ? Math.round((paid / target) * 100) : 0;
+
+          const card = document.createElement('div');
+          card.className = 'plan-card' + (id === state.activeBatch ? ' selected' : '');
+          card.innerHTML = `
+            <div>
+              <div class="plan-card-top">
+                <h3 class="plan-name">${t.batches[id].title}</h3>
+                <span class="plan-pct">${pct}%</span>
+              </div>
+              <p class="plan-meta">${t.batches[id].desc}</p>
+            </div>
+            <div>
+              <div class="plan-stats" style="margin-bottom:6px;">
+                <span>${inr(paid)} / ${inr(target)}</span>
+                <span>${count} / ${tiles.length}</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:10px;">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+              <button type="button" class="btn btn-primary" style="width:100%;">
+                ${t.continueBtn}
+              </button>
+            </div>
+          `;
+
+          card.querySelector('button').addEventListener('click', () => {
+            state.activeBatch = id;
+            state.view = 'workspace';
+            state.filter = 'all';
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-feedback').classList.add('hidden');
+            saveState();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      function renderSummary() {
+        const t = I18N[state.lang];
+        const tiles = state.batches[state.activeBatch];
+        const target = tiles.reduce((s, x) => s + x.amount, 0);
+        const saved = tiles.filter((x) => x.paid).reduce((s, x) => s + x.amount, 0);
+        const rem = Math.max(0, target - saved);
+        const count = tiles.filter((x) => x.paid).length;
+        const pct = target > 0 ? Math.round((saved / target) * 100) : 0;
+
+        document.getElementById('active-title').textContent = t.batches[state.activeBatch].title;
+        document.getElementById('active-desc').textContent = t.batches[state.activeBatch].desc;
+        document.getElementById('active-pill').textContent = `${tiles.length} slots • ${inr(target)}`;
+        document.getElementById('val-target').textContent = inr(target);
+        document.getElementById('val-saved').textContent = inr(saved);
+        document.getElementById('val-remaining').textContent = inr(rem);
+        document.getElementById('val-percent').textContent = `${pct}%`;
+        document.getElementById('val-count').textContent = `${count} / ${tiles.length}`;
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+      }
+
+      function renderTiles() {
+        const t = I18N[state.lang];
+        const grid = document.getElementById('tiles-grid');
+        const empty = document.getElementById('empty-box');
+        const tiles = state.batches[state.activeBatch];
+
+        const filtered = tiles.filter((tile) => {
+          if (state.filter === 'ticked') return tile.paid;
+          if (state.filter === 'unticked') return !tile.paid;
+          return true;
+        });
+
+        grid.innerHTML = '';
+        if (filtered.length === 0) {
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        filtered.forEach((tile) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = `tile-${tile.id}`;
+          btn.className = 'tile' + (tile.paid ? ' paid' : '');
+          btn.innerHTML = `
+            <div class="tile-top">
+              <span class="tile-label">${tileLabel(state.activeBatch, tile.index)}</span>
+              <span class="tile-check">
+                ${tile.paid ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>` : ''}
+              </span>
+            </div>
+            <div>
+              <div class="tile-amount">${inr(tile.amount)}</div>
+              <div class="tile-date">${tile.paid ? shortDate(tile.date) : t.tapToTick}</div>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            tile.paid = !tile.paid;
+            tile.date = tile.paid ? new Date().toISOString() : null;
+            saveState();
+            renderSummary();
+            renderTiles();
+            renderPlans();
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderFilters() {
+        document.querySelectorAll('.filter-tab').forEach((el) => {
+          el.classList.toggle('active', el.getAttribute('data-filter') === state.filter);
+        });
+      }
+
+      function handleMatchAndTick() {
+        const t = I18N[state.lang];
+        const raw = document.getElementById('search-input').value.trim();
+        const feedback = document.getElementById('search-feedback');
+
+        if (!raw) {
+          toast(t.enterAmt, true);
+          return;
+        }
+
+        const amount = Number(raw);
+        const tiles = state.batches[state.activeBatch];
+        const targetTile = tiles.find((x) => !x.paid && x.amount === amount);
+
+        if (!targetTile) {
+          feedback.textContent = t.noSlot;
+          feedback.className = 'search-feedback no';
+          toast(t.noSlot, true);
+          return;
+        }
+
+        targetTile.paid = true;
+        targetTile.date = new Date().toISOString();
+        saveState();
+
+        const msg = t.autoTicked(tileLabel(state.activeBatch, targetTile.index), inr(targetTile.amount));
+        feedback.textContent = msg;
+        feedback.className = 'search-feedback ok';
+        toast(msg, false);
+
+        renderSummary();
+        renderTiles();
+        renderPlans();
+
+        const el = document.getElementById(`tile-${targetTile.id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('flash');
+          setTimeout(() => el.classList.remove('flash'), 2000);
+        }
+      }
+
+      function renderAll() {
+        applyText();
+        document.getElementById('view-plans').classList.toggle('hidden', state.view !== 'plans');
+        document.getElementById('view-workspace').classList.toggle('hidden', state.view !== 'workspace');
+        renderPlans();
+        renderSummary();
+        renderFilters();
+        renderTiles();
+      }
+
+      function bindEvents() {
+        document.getElementById('lang-btn').addEventListener('click', () => {
+          state.lang = state.lang === 'en' ? 'ta' : 'en';
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('back-btn').addEventListener('click', () => {
+          state.view = 'plans';
+          renderAll();
+        });
+
+        document.getElementById('match-btn').addEventListener('click', handleMatchAndTick);
+        document.getElementById('search-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleMatchAndTick();
+        });
+
+        document.querySelectorAll('.filter-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            state.filter = tab.getAttribute('data-filter');
+            renderFilters();
+            renderTiles();
+          });
+        });
+
+        // Admin modal
+        document.getElementById('admin-btn').addEventListener('click', () => {
+          document.getElementById('sheets-url').value = state.sheetsUrl;
+          document.getElementById('admin-modal').classList.remove('hidden');
+        });
+        document.getElementById('admin-close-btn').addEventListener('click', () => {
+          document.getElementById('admin-modal').classList.add('hidden');
+        });
+        document.getElementById('admin-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'admin-modal') document.getElementById('admin-modal').classList.add('hidden');
+        });
+
+        // Reset batch
+        document.getElementById('reset-btn').addEventListener('click', () => {
+          state.batches[state.activeBatch] = buildDefaultTiles(state.activeBatch);
+          saveState();
+          renderAll();
+          document.getElementById('admin-modal').classList.add('hidden');
+          toast(I18N[state.lang].resetDone, false);
+        });
+
+        // Export JSON
+        document.getElementById('export-btn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({
+            exportedAt: new Date().toISOString(),
+            batches: state.batches,
+          }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `savings-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          toast(I18N[state.lang].exported, false);
+        });
+
+        // Import JSON
+        document.getElementById('import-btn').addEventListener('click', () => {
+          document.getElementById('import-file').click();
+        });
+        document.getElementById('import-file').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !parsed.batches) throw new Error('Invalid');
+              BATCH_IDS.forEach((id) => {
+                if (Array.isArray(parsed.batches[id]) && parsed.batches[id].length > 0) {
+                  state.batches[id] = parsed.batches[id];
+                }
+              });
+              saveState();
+              renderAll();
+              toast(I18N[state.lang].imported, false);
+            } catch {
+              toast(I18N[state.lang].importErr, true);
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Google Sheets Sync
+        document.getElementById('save-url-btn').addEventListener('click', () => {
+          state.sheetsUrl = document.getElementById('sheets-url').value.trim();
+          saveState();
+          toast(I18N[state.lang].urlSaved, false);
+        });
+
+        document.getElementById('sync-sheet-btn').addEventListener('click', async () => {
+          const t = I18N[state.lang];
+          const url = document.getElementById('sheets-url').value.trim() || state.sheetsUrl;
+          if (!url) { toast(t.urlMissing, true); return; }
+          state.sheetsUrl = url;
+          saveState();
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                batchId: state.activeBatch,
+                tiles: state.batches[state.activeBatch],
+                updatedAt: new Date().toISOString(),
+              }),
+            });
+            if (!res.ok) throw new Error('Failed');
+            toast(t.syncOk, false);
+          } catch {
+            toast(t.syncErr, true);
+          }
+        });
+
+        document.getElementById('load-sheet-btn').addEventListener('click', async () => {
+          const t = I18N[state.lang];
+          const url = document.getElementById('sheets-url').value.trim() || state.sheetsUrl;
+          if (!url) { toast(t.urlMissing, true); return; }
+          state.sheetsUrl = url;
+          saveState();
+          try {
+            const sep = url.includes('?') ? '&' : '?';
+            const res = await fetch(`${url}${sep}batchId=${encodeURIComponent(state.activeBatch)}`);
+            if (!res.ok) throw new Error('Failed');
+            const data = await res.json();
+            if (Array.isArray(data.tiles) && data.tiles.length > 0) {
+              state.batches[state.activeBatch] = data.tiles;
+              saveState();
+              renderAll();
+            }
+            toast(t.loadOk, false);
+          } catch {
+            toast(t.syncErr, true);
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
