@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Life & Savings Hub</title>
+  <link rel="stylesheet" href="./assets/app.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+        <path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/>
+      </symbol>
+      <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>
+      </symbol>
+      <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>
+      </symbol>
+      <symbol id="i-alarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3 2 6"/><path d="M22 6l-3-3"/>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge"><svg class="icon"><use href="#i-coins"/></svg></span>
+      <span id="brandTitle">Life & Savings Hub</span>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="activeUserPill" style="display:none"></span>
+      <button class="btn-ghost" id="langBtn" type="button">தமிழ் / EN</button>
+      <button class="btn-danger" id="logoutBtn" type="button" style="display:none">
+        <svg class="icon"><use href="#i-logout"/></svg>
+        <span id="logoutText">Logout</span>
+      </button>
+    </div>
+  </header>
+
+  <section id="authView" class="container auth-shell">
+    <div class="card" style="display:grid;gap:12px">
+      <h2 id="authHeading" style="margin:0">User Login / Register</h2>
+      <p id="authSub" style="margin:0;color:var(--muted);font-size:13px"></p>
+      <div class="grid-2">
+        <button type="button" class="btn-primary" id="modeLoginBtn">Login</button>
+        <button type="button" class="btn-ghost" id="modeRegisterBtn">Register</button>
+      </div>
+      <form id="authForm" style="display:grid;gap:10px">
+        <input id="authUsername" placeholder="Username / Mobile" required />
+        <input id="authPassword" type="password" placeholder="Password" required />
+        <button type="submit" class="btn-teal" id="authSubmitBtn">Continue</button>
+      </form>
+    </div>
+  </section>
+
+  <main id="appView" class="container" style="display:none">
+    <nav class="nav-tabs" id="navTabs"></nav>
+    <div id="tabContent"></div>
+  </main>
+
+  <div class="modal-backdrop" id="payModal"><div class="modal" id="payModalBody"></div></div>
+
+  <div class="modal-backdrop" id="adminLoginModal">
+    <div class="modal">
+      <h3 style="margin:0">Admin Login</h3>
+      <input id="adminUserInput" placeholder="Admin Username" />
+      <input id="adminPassInput" type="password" placeholder="Admin Password" />
+      <div class="grid-2">
+        <button type="button" class="btn-primary" id="adminLoginSubmit">Unlock Admin</button>
+        <button type="button" class="btn-ghost" id="adminLoginCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="adminPanelModal"><div class="modal" id="adminPanelBody"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="./modules/core.js"></script>
+  <script src="./modules/auth.js"></script>
+  <script src="./modules/savings.js"></script>
+  <script src="./modules/expenses.js"></script>
+  <script src="./modules/notes.js"></script>
+  <script src="./modules/alarms.js"></script>
+  <script src="./modules/admin.js"></script>
+  <script src="./modules/app.js"></script>
+</body>
+</html>
